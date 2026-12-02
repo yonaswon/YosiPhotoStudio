@@ -3,17 +3,44 @@ import { NextResponse } from "next/server";
 import { API_URL, TOKEN_COOKIE } from "../../../lib/config";
 
 export async function POST(request) {
-  const body = await request.json();
-  const response = await fetch(`${API_URL}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    return NextResponse.json({ error: data.detail || "Login failed" }, { status: 401 });
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-  const result = NextResponse.json({ ok: true, user: data.user });
+
+  let response;
+  try {
+    response = await fetch(`${API_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch {
+    return NextResponse.json(
+      { error: `Cannot reach the server at ${API_URL}.` },
+      { status: 502 },
+    );
+  }
+
+  const text = await response.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    return NextResponse.json(
+      { error: (data && (data.detail || data.error)) || `Login failed (${response.status}).` },
+      { status: 401 },
+    );
+  }
+
+  const result = NextResponse.json({ ok: true, user: data && data.user });
   result.cookies.set(TOKEN_COOKIE, data.token, {
     httpOnly: true,
     sameSite: "lax",
