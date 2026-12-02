@@ -29,6 +29,9 @@ export default async function SalesPage({ searchParams }) {
   const rows = result.results || [];
   const total = rows.reduce((sum, row) => sum + Number(row.grand_total || 0), 0);
   const paid = rows.reduce((sum, row) => sum + Number(row.received_amount || 0), 0);
+  const { data: overview } = await apiFetch("/dashboard");
+  const outstanding = overview?.range_totals?.outstanding ?? 0;
+  const outstandingCount = overview?.range_totals?.outstanding_count ?? 0;
 
   return (
     <>
@@ -36,7 +39,9 @@ export default async function SalesPage({ searchParams }) {
         <div>
           <h1>Sales</h1>
           <p className="subtitle">
-            {result.count.toLocaleString("en-US")} invoice(s) matched - this page {money(total)} ETB, {money(total - paid)} outstanding
+            {result.count.toLocaleString("en-US")} invoice(s) matched - this page {money(total)} ETB, {money(total - paid)} unpaid on this page
+            {" · "}
+            <strong>{money(outstanding)}</strong> outstanding all time ({outstandingCount.toLocaleString("en-US")} invoices)
           </p>
         </div>
       </div>

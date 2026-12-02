@@ -34,24 +34,32 @@ function SalesRows({ rows, showRemaining }) {
   );
 }
 
-function CashRows({ rows }) {
-  if (!rows.length) return <div className="empty">No cash movements in this period.</div>;
+function PaymentRows({ rows }) {
+  if (!rows.length) return <div className="empty">No payments in this period.</div>;
   return (
     <table>
       <thead>
         <tr>
           <th>When</th>
-          <th>Type</th>
-          <th>Reference</th>
+          <th>Method</th>
+          <th>Invoice</th>
           <th className="num">Amount</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.public_id}>
-            <td className="muted">{dateTime(row.date)}</td>
-            <td>{String(row.kind || "").replace(/_/g, " ")}</td>
-            <td>{clean(row.voucher_code) || clean(row.note) || "-"}</td>
+          <tr key={row.public_id || `${row.voucher_code}-${row.received_at}-${row.amount}`}>
+            <td className="muted">{dateTime(row.received_at)}</td>
+            <td>{String(row.kind || row.method || "").replace(/_/g, " ") || "-"}</td>
+            <td className="code">
+              {row.voucher_public_id ? (
+                <Link href={`/sales/${row.voucher_public_id}`} onClick={(event) => event.stopPropagation()}>
+                  {clean(row.voucher_code) || "-"}
+                </Link>
+              ) : (
+                clean(row.voucher_code) || "-"
+              )}
+            </td>
             <td className="num">{money(row.amount)}</td>
           </tr>
         ))}
@@ -98,11 +106,11 @@ export default function DashboardCards({ totals, counts, range }) {
       setDrawer({ kind, title: "Sales", subtitle: rangeText });
       load(`sales?page_size=50&${query}`);
     } else if (kind === "cash") {
-      setDrawer({ kind, title: "Cash collected", subtitle: rangeText });
-      load(`cash?page_size=100&${query}`);
+      setDrawer({ kind, title: "Collected", subtitle: rangeText });
+      load(`payments?page_size=100&${query}`);
     } else if (kind === "credit") {
-      setDrawer({ kind, title: "Outstanding credit", subtitle: rangeText });
-      load(`sales?credit=1&page_size=50&${query}`);
+      setDrawer({ kind, title: "Outstanding credit", subtitle: "All time" });
+      load("sales?credit=1&page_size=50");
     } else if (kind === "month") {
       setDrawer({ kind, title: "This month", subtitle: `${shortDate(monthStart)} - ${shortDate(today)}` });
       load(`sales?page_size=50&from=${monthStart}&to=${today}`);
@@ -119,15 +127,17 @@ export default function DashboardCards({ totals, counts, range }) {
           <span className="card-more">View details</span>
         </button>
         <button type="button" className="card card-button" onClick={() => openDrawer("cash")}>
-          <div className="stat-label">Cash collected</div>
-          <div className="stat-value">{money(totals.cash_collected)}</div>
-          <div className="stat-hint">Product costs {money(totals.costs)}</div>
-          <span className="card-more">View entries</span>
+          <div className="stat-label">Collected</div>
+          <div className="stat-value">{money(totals.collected ?? totals.cash_collected)}</div>
+          <div className="stat-hint">
+            Cash {money(totals.cash_collected)} · Bank {money(totals.bank_collected || 0)} · Costs {money(totals.costs)}
+          </div>
+          <span className="card-more">View payments</span>
         </button>
         <button type="button" className="card card-button" onClick={() => openDrawer("credit")}>
           <div className="stat-label">Outstanding credit</div>
-          <div className="stat-value">{money(totals.credit)}</div>
-          <div className="stat-hint">From the selected period</div>
+          <div className="stat-value">{money(totals.outstanding ?? totals.credit)}</div>
+          <div className="stat-hint">All time · {totals.outstanding_count || 0} invoice(s)</div>
           <span className="card-more">View invoices</span>
         </button>
         <button type="button" className="card card-button" onClick={() => openDrawer("month")}>
@@ -146,7 +156,7 @@ export default function DashboardCards({ totals, counts, range }) {
       >
         {loading ? <div className="empty">Loading...</div> : null}
         {error ? <div className="empty">{error}</div> : null}
-        {!loading && !error && drawer?.kind === "cash" ? <CashRows rows={rows} /> : null}
+        {!loading && !error && drawer?.kind === "cash" ? <PaymentRows rows={rows} /> : null}
         {!loading && !error && drawer && drawer.kind !== "cash" ? (
           <SalesRows rows={rows} showRemaining={drawer.kind === "credit"} />
         ) : null}
