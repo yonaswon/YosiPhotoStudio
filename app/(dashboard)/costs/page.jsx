@@ -58,8 +58,11 @@ export default async function CostsPage({ searchParams }) {
                 <th>Order</th>
                 <th>Customer</th>
                 <th>Cost</th>
+                <th>Type</th>
                 <th>Product</th>
-                <th className="num">Amount</th>
+                <th className="num">Qty</th>
+                <th className="num">Unit</th>
+                <th className="num">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -75,7 +78,10 @@ export default async function CostsPage({ searchParams }) {
                   </td>
                   <td>{clean(row.consignee) || "-"}</td>
                   <td>{clean(row.name)}</td>
+                  <td><span className={`badge ${row.cost_type === "automatic" ? "blue" : "grey"}`}>{row.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
                   <td className="muted code">{clean(row.product_code) || "-"}</td>
+                  <td className="num">{row.quantity ?? 1}</td>
+                  <td className="num">{money(row.unit_amount ?? row.amount)}</td>
                   <td className="num">{money(row.amount)}</td>
                 </tr>
               ))}

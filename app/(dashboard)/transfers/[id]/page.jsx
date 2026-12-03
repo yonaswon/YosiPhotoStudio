@@ -121,6 +121,11 @@ export default async function TransferDetailPage({ params }) {
 
           <div className="card">
             <h2 className="card-title">PayProof receipt</h2>
+            {proof && proof.status !== "verified" ? (
+              <div className="readonly-banner" style={{ marginTop: 0 }}>
+                PayProof status: {proof.status}. This transfer needs manual approval by the admin.
+              </div>
+            ) : null}
             {proof ? (
               <dl className="def-list">
                 <dt>Receipt</dt>

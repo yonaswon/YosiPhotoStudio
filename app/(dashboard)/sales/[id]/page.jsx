@@ -23,6 +23,10 @@ export default async function SaleDetailPage({ params }) {
         <Link href="/sales">Sales</Link> / {data.code}
       </div>
 
+      <div className="readonly-banner">
+        Sales and payment entry are disabled in the web admin. This invoice is read-only.
+      </div>
+
       <div className="detail-head">
         <div>
           <h1>{data.code}</h1>
@@ -112,20 +116,26 @@ export default async function SaleDetailPage({ params }) {
                 <thead>
                   <tr>
                     <th>Cost</th>
+                    <th>Type</th>
+                    <th className="num">Qty</th>
+                    <th className="num">Unit</th>
+                    <th className="num">Total</th>
                     <th>Recorded</th>
-                    <th className="num">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   {costs.map((cost, index) => (
                     <tr key={`${cost.name}-${index}`}>
                       <td>{clean(cost.name)}</td>
-                      <td className="muted">{dateTime(cost.paid_at)}</td>
+                      <td><span className={`badge ${cost.cost_type === "automatic" ? "blue" : "grey"}`}>{cost.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
+                      <td className="num">{cost.quantity ?? 1}</td>
+                      <td className="num">{money(cost.unit_amount ?? cost.amount)}</td>
                       <td className="num">{money(cost.amount)}</td>
+                      <td className="muted">{dateTime(cost.paid_at)}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={2} className="muted">Total costs</td>
+                    <td colSpan={5} className="muted">Total costs</td>
                     <td className="num code">{money(data.cost_total)}</td>
                   </tr>
                 </tbody>

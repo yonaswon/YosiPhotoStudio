@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import Ribbon from "../../components/Ribbon";
 import Sidebar from "../../components/Sidebar";
+import LiveProvider from "../../components/LiveProvider";
+import LiveToasts from "../../components/LiveToasts";
+import StatusBar from "../../components/StatusBar";
 import { apiFetch } from "../../lib/api";
 import { TOKEN_COOKIE } from "../../lib/config";
 
@@ -12,9 +16,19 @@ export default async function DashboardLayout({ children }) {
   }
   const { data } = await apiFetch("/settings");
   return (
-    <div className="shell">
-      <Sidebar company={data?.company_name} />
-      <main className="content">{children}</main>
-    </div>
+    <>
+      <LiveProvider />
+      <LiveToasts />
+      <div className="window">
+        <div className="shell">
+          <Sidebar company={data?.company_name} />
+          <main className="content">
+            <Ribbon />
+            <div className="page-wrap">{children}</div>
+            <StatusBar />
+          </main>
+        </div>
+      </div>
+    </>
   );
 }

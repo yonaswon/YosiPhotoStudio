@@ -46,6 +46,10 @@ export default async function SalesPage({ searchParams }) {
         </div>
       </div>
 
+      <div className="readonly-banner">
+        Sales recording and payment entry are disabled in the web admin. Record sales on the studio app.
+      </div>
+
       <form className="toolbar" action="/sales">
         <input className="input" name="q" placeholder="Search invoice or customer" defaultValue={q} />
         {from ? <input type="hidden" name="from" value={from} /> : null}
