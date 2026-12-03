@@ -4,7 +4,7 @@ import Badge from "../../../components/Badge";
 import RowLink from "../../../components/RowLink";
 import Pagination from "../../../components/Pagination";
 import { apiFetch } from "../../../lib/api";
-import { dateTime, money } from "../../../lib/format";
+import { assetUrl, dateTime, money } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +55,7 @@ export default async function PaymentsPage({ searchParams }) {
                 <th>Method</th>
                 <th className="num">Amount</th>
                 <th>Proof</th>
+                <th>Bank screenshot</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -72,6 +73,15 @@ export default async function PaymentsPage({ searchParams }) {
                   <td>{row.kind === "bank" ? "Bank transfer" : "Cash"}</td>
                   <td className="num">{money(row.amount)}</td>
                   <td>{row.proof ? `#${row.proof}` : <span className="muted">-</span>}</td>
+                  <td>
+                    {row.kind === "bank" && (row.proof_image_url || row.proof_transaction_image_url) ? (
+                      <a href={assetUrl(row.proof_image_url || row.proof_transaction_image_url)} target="_blank" rel="noreferrer">
+                        <img className="thumb" src={assetUrl(row.proof_image_url || row.proof_transaction_image_url)} alt={`PayProof ${row.proof || ""}`} loading="lazy" />
+                      </a>
+                    ) : (
+                      <span className="muted">-</span>
+                    )}
+                  </td>
                   <td><Badge status={row.status} /></td>
                 </RowLink>
               ))}

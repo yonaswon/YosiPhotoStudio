@@ -4,7 +4,7 @@ import Badge from "../../../components/Badge";
 import Pagination from "../../../components/Pagination";
 import { apiFetch } from "../../../lib/api";
 import { API_URL } from "../../../lib/config";
-import { dateTime, money, windowStart } from "../../../lib/format";
+import { assetUrl, dateTime, money, windowStart } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +61,7 @@ export default async function TransfersPage({ searchParams }) {
                 <th className="num">Transferred</th>
                 <th className="num">Left</th>
                 <th>Receipt</th>
+                <th>PayProof image</th>
                 <th>PayProof</th>
                 <th>Status</th>
                 <th />
@@ -81,6 +82,15 @@ export default async function TransfersPage({ searchParams }) {
                     {row.receipt ? (
                       <a href={`${API_URL}${row.receipt}`} target="_blank" rel="noreferrer">
                         <img className="thumb" src={`${API_URL}${row.receipt}`} alt="receipt" loading="lazy" />
+                      </a>
+                    ) : (
+                      <span className="muted">-</span>
+                    )}
+                  </td>
+                  <td>
+                    {row.proof_image_url || row.proof_transaction_image_url ? (
+                      <a href={assetUrl(row.proof_image_url || row.proof_transaction_image_url)} target="_blank" rel="noreferrer">
+                        <img className="thumb" src={assetUrl(row.proof_image_url || row.proof_transaction_image_url)} alt={`PayProof ${row.proof || ""}`} loading="lazy" />
                       </a>
                     ) : (
                       <span className="muted">-</span>

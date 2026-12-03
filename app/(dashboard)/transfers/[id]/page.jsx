@@ -5,7 +5,7 @@ import Badge from "../../../../components/Badge";
 import TransferActions from "../../../../components/TransferActions";
 import { apiFetch } from "../../../../lib/api";
 import { API_URL } from "../../../../lib/config";
-import { clean, dateTime, money, shortDate, windowStart } from "../../../../lib/format";
+import { assetUrl, clean, dateTime, money, shortDate, windowStart } from "../../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -127,6 +127,7 @@ export default async function TransferDetailPage({ params }) {
               </div>
             ) : null}
             {proof ? (
+              <>
               <dl className="def-list">
                 <dt>Receipt</dt>
                 <dd>#{proof.payproof_id}</dd>
@@ -138,9 +139,22 @@ export default async function TransferDetailPage({ params }) {
                 <dd>{clean(proof.bank) || "-"}</dd>
                 <dt>Reference</dt>
                 <dd className="code">{clean(proof.reference) || "-"}</dd>
+                <dt>Verified at</dt>
+                <dd>{proof.verified_at ? dateTime(proof.verified_at) : "-"}</dd>
                 <dt>Message</dt>
                 <dd className="note">{clean(proof.message) || "-"}</dd>
               </dl>
+              {(proof.image_url || proof.transaction_image_url || proof.images?.length) ? (
+                <div className="photo-grid" style={{ marginTop: 14 }}>
+                  {(proof.images?.length ? proof.images.map((image) => image.image_url) : [proof.image_url || proof.transaction_image_url]).filter(Boolean).map((url, index) => (
+                    <a key={`${url}-${index}`} href={assetUrl(url)} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="thumb" src={assetUrl(url)} alt={`PayProof ${proof.payproof_id} image ${index + 1}`} loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              </>
             ) : (
               <p className="note">No PayProof receipt is attached to this transfer.</p>
             )}

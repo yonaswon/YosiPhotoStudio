@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Badge from "../../../../components/Badge";
 import { apiFetch } from "../../../../lib/api";
 import { API_URL } from "../../../../lib/config";
-import { clean, dateTime, money, qty, shortDate } from "../../../../lib/format";
+import { assetUrl, clean, dateTime, money, qty, shortDate } from "../../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +86,7 @@ export default async function SaleDetailPage({ params }) {
                     <th>Date</th>
                     <th>Method</th>
                     <th>PayProof</th>
+                    <th>Bank screenshot</th>
                     <th>Status</th>
                     <th className="num">Amount</th>
                   </tr>
@@ -96,6 +97,15 @@ export default async function SaleDetailPage({ params }) {
                       <td className="muted">{dateTime(payment.received_at)}</td>
                       <td>{payment.kind === "bank" ? "Bank transfer" : "Cash"}</td>
                       <td>{payment.proof ? `#${payment.proof}` : "-"}</td>
+                      <td>
+                        {payment.kind === "bank" && (payment.proof_image_url || payment.proof_transaction_image_url) ? (
+                          <a href={assetUrl(payment.proof_image_url || payment.proof_transaction_image_url)} target="_blank" rel="noreferrer">
+                            <img className="thumb" src={assetUrl(payment.proof_image_url || payment.proof_transaction_image_url)} alt={`PayProof ${payment.proof || ""}`} loading="lazy" />
+                          </a>
+                        ) : (
+                          <span className="muted">-</span>
+                        )}
+                      </td>
                       <td><Badge status={payment.status} /></td>
                       <td className="num">{money(payment.amount)}</td>
                     </tr>
