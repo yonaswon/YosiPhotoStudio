@@ -1,11 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+
+import { clean } from "../lib/format";
+
+function groupProducts(products) {
+  const groups = new Map();
+  for (const product of products) {
+    const key = clean(product.category) || "Uncategorized";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(product);
+  }
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
 
 export default function BatchForm() {
   const router = useRouter();
   const [products, setProducts] = useState([]);
+  const [category, setCategory] = useState("");
   const [form, setForm] = useState({ product_code: "", batch: "", expiry: "", cost_price: "", selling_price: "", quantity: "" });
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +32,7 @@ export default function BatchForm() {
 
   useEffect(() => {
     const handler = () => {
-      const field = document.querySelector("select.input");
+      const field = document.querySelector("#add-batch select.input");
       if (field) {
         field.scrollIntoView({ behavior: "smooth", block: "center" });
         field.focus();
@@ -28,6 +41,9 @@ export default function BatchForm() {
     window.addEventListener("yosi:new", handler);
     return () => window.removeEventListener("yosi:new", handler);
   }, []);
+
+  const groups = useMemo(() => groupProducts(products), [products]);
+  const visibleGroups = category ? groups.filter(([name]) => name === category) : groups;
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -61,37 +77,57 @@ export default function BatchForm() {
   }
 
   return (
-    <form onSubmit={submit} className="card">
+    <form onSubmit={submit} className="card" id="add-batch">
       <h2 className="card-title">Add batch</h2>
       <div className="form-grid">
         <div className="field span-2">
+          <label>Category</label>
+          <select
+            className="input"
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setForm((current) => ({ ...current, product_code: "" }));
+            }}
+          >
+            <option value="">All categories</option>
+            {groups.map(([name, items]) => (
+              <option key={name} value={name}>{name} ({items.length})</option>
+            ))}
+          </select>
+        </div>
+        <div className="field span-2">
           <label>Item</label>
-          <select className="input" value={form.product_code} onChange={(e) => update("product_code", e.target.value)} required>
+          <select className="input" value={form.product_code} onChange={(event) => update("product_code", event.target.value)} required>
             <option value="">Select a product</option>
-            {products.map((product) => (
-              <option key={product.code} value={product.code}>{product.name} ({product.code})</option>
+            {visibleGroups.map(([group, items]) => (
+              <optgroup key={group} label={group}>
+                {items.map((product) => (
+                  <option key={product.code} value={product.code}>{clean(product.name)} ({product.code})</option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
         <div className="field">
           <label>Batch</label>
-          <input className="input" value={form.batch} onChange={(e) => update("batch", e.target.value)} />
+          <input className="input" value={form.batch} onChange={(event) => update("batch", event.target.value)} />
         </div>
         <div className="field">
           <label>Expiry date</label>
-          <input className="input" type="date" value={form.expiry} onChange={(e) => update("expiry", e.target.value)} />
+          <input className="input" type="date" value={form.expiry} onChange={(event) => update("expiry", event.target.value)} />
         </div>
         <div className="field">
           <label>Cost price</label>
-          <input className="input" type="number" step="0.01" value={form.cost_price} onChange={(e) => update("cost_price", e.target.value)} />
+          <input className="input" type="number" step="0.01" value={form.cost_price} onChange={(event) => update("cost_price", event.target.value)} />
         </div>
         <div className="field">
           <label>Selling price</label>
-          <input className="input" type="number" step="0.01" value={form.selling_price} onChange={(e) => update("selling_price", e.target.value)} />
+          <input className="input" type="number" step="0.01" value={form.selling_price} onChange={(event) => update("selling_price", event.target.value)} />
         </div>
         <div className="field">
           <label>Quantity</label>
-          <input className="input" type="number" step="0.01" value={form.quantity} onChange={(e) => update("quantity", e.target.value)} />
+          <input className="input" type="number" step="0.01" value={form.quantity} onChange={(event) => update("quantity", event.target.value)} />
         </div>
       </div>
       <div className="form-actions">

@@ -5,8 +5,7 @@ import RowLink from "../../../components/RowLink";
 import Pagination from "../../../components/Pagination";
 import RangeFilter from "../../../components/RangeFilter";
 import { apiFetch } from "../../../lib/api";
-import { API_URL } from "../../../lib/config";
-import { money, shortDate } from "../../../lib/format";
+import { assetUrl, money, shortDate } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +78,7 @@ export default async function SalesPage({ searchParams }) {
                 <RowLink key={row.public_id} href={`/sales/${row.public_id}`}>
                   <td>
                     {row.photo ? (
-                      <img className="thumb" src={`${API_URL}${row.photo}`} alt="" loading="lazy" />
+                      <img className="thumb" src={assetUrl(row.photo)} alt="" loading="lazy" />
                     ) : (
                       <span className="muted">-</span>
                     )}

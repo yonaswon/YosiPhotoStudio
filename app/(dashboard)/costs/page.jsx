@@ -21,9 +21,13 @@ export default async function CostsPage({ searchParams }) {
     query.set("to", to || from);
   }
 
-  const { data } = await apiFetch(`/costs?${query.toString()}`);
+  const [{ data }, { data: productsData }] = await Promise.all([
+    apiFetch(`/costs?${query.toString()}`),
+    apiFetch("/products?all=1"),
+  ]);
   const result = data || { results: [], count: 0, pages: 1 };
   const rows = result.results || [];
+  const productByCode = new Map((productsData?.results || []).map((product) => [product.code, product]));
   const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
 
   return (
@@ -60,6 +64,7 @@ export default async function CostsPage({ searchParams }) {
                 <th>Cost</th>
                 <th>Type</th>
                 <th>Product</th>
+                <th>Category</th>
                 <th className="num">Qty</th>
                 <th className="num">Unit</th>
                 <th className="num">Total</th>
@@ -80,6 +85,7 @@ export default async function CostsPage({ searchParams }) {
                   <td>{clean(row.name)}</td>
                   <td><span className={`badge ${row.cost_type === "automatic" ? "blue" : "grey"}`}>{row.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
                   <td className="muted code">{clean(row.product_code) || "-"}</td>
+                  <td><span className="category-pill">{clean(productByCode.get(row.product_code)?.category) || "Uncategorized"}</span></td>
                   <td className="num">{row.quantity ?? 1}</td>
                   <td className="num">{money(row.unit_amount ?? row.amount)}</td>
                   <td className="num">{money(row.amount)}</td>

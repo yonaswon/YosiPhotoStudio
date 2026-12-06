@@ -1,7 +1,7 @@
 ﻿import Pagination from "../../../components/Pagination";
+import RemoteImage from "../../../components/RemoteImage";
 import { apiFetch } from "../../../lib/api";
-import { API_URL } from "../../../lib/config";
-import { clean, shortDate } from "../../../lib/format";
+import { assetUrl, clean, shortDate } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export default async function PhotosPage({ searchParams }) {
   const params = await searchParams;
   const page = Number(params?.page || 1);
   const query = new URLSearchParams({ page: String(page), page_size: "24" });
-  const { data } = await apiFetch(`/photos?${query.toString()}`);
+  const { data, error } = await apiFetch(`/photos?${query.toString()}`);
   const { data: settings } = await apiFetch("/settings");
   const result = data || { results: [], count: 0, pages: 1 };
   const rows = result.results || [];
@@ -21,17 +21,18 @@ export default async function PhotosPage({ searchParams }) {
         <div>
           <h1>Photos</h1>
           <p className="subtitle">
-            Server copies only. The shop PC keeps its own files. Anything older than {retention} days is deleted here.
+            Server copies only. Non-credit photos expire after {retention} days. Credit-sale photos stay until the credit is completed.
           </p>
         </div>
       </div>
 
+      {error ? <div className="card empty" style={{ color: "var(--red)" }}>{error}</div> : null}
+
       {rows.length ? (
         <div className="photo-grid">
           {rows.map((row) => (
-            <a key={row.public_id} className="photo" href={`${API_URL}${row.url}`} target="_blank" rel="noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${API_URL}${row.url}`} alt={row.voucher} />
+            <a key={row.public_id} className="photo" href={assetUrl(row.url)} target="_blank" rel="noreferrer">
+              <RemoteImage src={assetUrl(row.url)} alt={row.voucher} />
               <div className="photo-meta">
                 <span className="code">{row.voucher}</span>
                 <span>{shortDate(row.issued_at)}</span>
@@ -42,7 +43,7 @@ export default async function PhotosPage({ searchParams }) {
         </div>
       ) : (
         <div className="card empty">
-          No photos on the server yet. Photos upload with the sales sync; they expire after {retention} days.
+          No photos on the server yet. Credit photos upload while the credit is open; other photos follow the {retention}-day retention.
         </div>
       )}
 

@@ -2,7 +2,8 @@ import ProductsAdmin from "../../../components/ProductsAdmin";
 
 export const dynamic = "force-dynamic";
 
-export default function ProductsPage() {
+export default async function ProductsPage({ searchParams }) {
+  const params = await searchParams;
   return (
     <>
       <div className="page-head">
@@ -13,7 +14,7 @@ export default function ProductsPage() {
           </p>
         </div>
       </div>
-      <ProductsAdmin />
+      <ProductsAdmin initialCategory={params?.category || ""} />
     </>
   );
 }

@@ -3,7 +3,6 @@ import Link from "next/link";
 import Badge from "../../../components/Badge";
 import Pagination from "../../../components/Pagination";
 import { apiFetch } from "../../../lib/api";
-import { API_URL } from "../../../lib/config";
 import { assetUrl, dateTime, money, windowStart } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
@@ -80,8 +79,8 @@ export default async function TransfersPage({ searchParams }) {
                   <td className="num">{money(row.balance_after)}</td>
                   <td>
                     {row.receipt ? (
-                      <a href={`${API_URL}${row.receipt}`} target="_blank" rel="noreferrer">
-                        <img className="thumb" src={`${API_URL}${row.receipt}`} alt="receipt" loading="lazy" />
+                      <a href={assetUrl(row.receipt)} target="_blank" rel="noreferrer">
+                        <img className="thumb" src={assetUrl(row.receipt)} alt="receipt" loading="lazy" />
                       </a>
                     ) : (
                       <span className="muted">-</span>

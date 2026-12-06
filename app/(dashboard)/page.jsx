@@ -35,6 +35,14 @@ export default async function OverviewPage({ searchParams }) {
         <StudioStatus initial={summary.stations || []} />
       </div>
 
+      <div className="quick-actions" aria-label="Quick actions">
+        <Link className="quick-action" href="/products">Products</Link>
+        <Link className="quick-action" href="/stock?stock=low">Low stock</Link>
+        <Link className="quick-action" href="/purchases">Purchases</Link>
+        <Link className="quick-action" href="/categories">Categories</Link>
+        <Link className="quick-action" href="/daily">Sales report</Link>
+      </div>
+
       <RangeFilter />
 
       <DashboardCards totals={totals} counts={counts} range={range} />

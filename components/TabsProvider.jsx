@@ -14,6 +14,7 @@ const labels = {
   "/transfers": "Cash & Transfers",
   "/products": "Products",
   "/stock": "Stock",
+  "/categories": "Categories",
   "/batches": "Batches",
   "/purchases": "Purchases",
   "/movements": "Stock movements",

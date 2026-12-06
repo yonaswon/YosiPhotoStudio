@@ -1,11 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+
+import { clean } from "../lib/format";
+
+function groupProducts(products) {
+  const groups = new Map();
+  for (const product of products) {
+    const key = clean(product.category) || "Uncategorized";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(product);
+  }
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
 
 export default function StockAddForm() {
   const router = useRouter();
   const [products, setProducts] = useState([]);
+  const [category, setCategory] = useState("");
   const [form, setForm] = useState({ product_code: "", quantity: "", note: "" });
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +32,7 @@ export default function StockAddForm() {
 
   useEffect(() => {
     const handler = () => {
-      const field = document.querySelector("select.input");
+      const field = document.querySelector("#add-stock select.input");
       if (field) {
         field.scrollIntoView({ behavior: "smooth", block: "center" });
         field.focus();
@@ -28,6 +41,13 @@ export default function StockAddForm() {
     window.addEventListener("yosi:new", handler);
     return () => window.removeEventListener("yosi:new", handler);
   }, []);
+
+  const groups = useMemo(() => groupProducts(products), [products]);
+  const categories = useMemo(
+    () => groups.map(([name, items]) => ({ name, count: items.length })),
+    [groups],
+  );
+  const visibleGroups = category ? groups.filter(([name]) => name === category) : groups;
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -58,27 +78,47 @@ export default function StockAddForm() {
   }
 
   return (
-    <form onSubmit={submit} className="card">
+    <form onSubmit={submit} className="card" id="add-stock">
       <h2 className="card-title">Add stock</h2>
       <div className="form-grid">
-        <div className="field">
+        <div className="field span-2">
+          <label>Category</label>
+          <select
+            className="input"
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setForm((current) => ({ ...current, product_code: "" }));
+            }}
+          >
+            <option value="">All categories</option>
+            {categories.map((item) => (
+              <option key={item.name} value={item.name}>{item.name} ({item.count})</option>
+            ))}
+          </select>
+        </div>
+        <div className="field span-2">
           <label>Product</label>
-          <select className="input" value={form.product_code} onChange={(e) => update("product_code", e.target.value)} required>
+          <select className="input" value={form.product_code} onChange={(event) => update("product_code", event.target.value)} required>
             <option value="">Select a product</option>
-            {products.map((product) => (
-              <option key={product.code} value={product.code}>
-                {product.name} ({product.code})
-              </option>
+            {visibleGroups.map(([group, items]) => (
+              <optgroup key={group} label={group}>
+                {items.map((product) => (
+                  <option key={product.code} value={product.code}>
+                    {clean(product.name)} ({product.code})
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
         <div className="field">
           <label>Quantity</label>
-          <input className="input" type="number" step="0.01" value={form.quantity} onChange={(e) => update("quantity", e.target.value)} required />
+          <input className="input" type="number" step="0.01" value={form.quantity} onChange={(event) => update("quantity", event.target.value)} required />
         </div>
         <div className="field">
           <label>Remark</label>
-          <input className="input" value={form.note} onChange={(e) => update("note", e.target.value)} />
+          <input className="input" value={form.note} onChange={(event) => update("note", event.target.value)} />
         </div>
       </div>
       <div className="form-actions">

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Badge from "../../../../components/Badge";
+import RemoteImage from "../../../../components/RemoteImage";
 import TransferActions from "../../../../components/TransferActions";
 import { apiFetch } from "../../../../lib/api";
-import { API_URL } from "../../../../lib/config";
 import { assetUrl, clean, dateTime, money, shortDate, windowStart } from "../../../../lib/format";
 
 export const dynamic = "force-dynamic";
@@ -163,9 +163,8 @@ export default async function TransferDetailPage({ params }) {
           {data.receipt || proof?.receipt ? (
             <div className="card photo-card">
               <h2 className="card-title">Deposit slip</h2>
-              <a href={`${API_URL}${data.receipt || proof.receipt}`} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${API_URL}${data.receipt || proof.receipt}`} alt={`Transfer ${data.id}`} />
+              <a href={assetUrl(data.receipt || proof.receipt)} target="_blank" rel="noreferrer">
+                <RemoteImage src={assetUrl(data.receipt || proof.receipt)} alt={`Transfer ${data.id}`} lazy={false} />
               </a>
               <p className="note" style={{ marginTop: 10 }}>Click to open full size.</p>
             </div>

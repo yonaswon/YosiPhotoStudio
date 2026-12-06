@@ -35,8 +35,8 @@ export async function POST(request) {
 
   if (!response.ok) {
     return NextResponse.json(
-      { error: (data && (data.detail || data.error)) || `Login failed (${response.status}).` },
-      { status: 401 },
+      { error: (data && (data.detail || data.error)) || `Login failed (HTTP ${response.status}).` },
+      { status: response.status >= 500 ? 502 : 401 },
     );
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { isoDate } from "../lib/format";
 
@@ -27,6 +27,13 @@ export default function RangeFilter({ showAll = false }) {
   const currentFrom = search.get("from") || "";
   const currentTo = search.get("to") || "";
   const [custom, setCustom] = useState({ from: currentFrom, to: currentTo });
+
+  useEffect(() => {
+    setCustom({
+      from: currentFrom || isoDate(shift(0)),
+      to: currentTo || isoDate(shift(0)),
+    });
+  }, [currentFrom, currentTo]);
 
   const active = useMemo(() => {
     if (!currentFrom) return showAll ? "all" : "today";

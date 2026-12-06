@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Badge from "../../../../components/Badge";
+import RemoteImage from "../../../../components/RemoteImage";
 import { apiFetch } from "../../../../lib/api";
-import { API_URL } from "../../../../lib/config";
 import { assetUrl, clean, dateTime, money, qty, shortDate } from "../../../../lib/format";
 
 export const dynamic = "force-dynamic";
@@ -207,9 +207,8 @@ export default async function SaleDetailPage({ params }) {
           {data.photo ? (
             <div className="card photo-card">
               <h2 className="card-title">Photo</h2>
-              <a href={`${API_URL}${data.photo}`} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${API_URL}${data.photo}`} alt={data.code} />
+              <a href={assetUrl(data.photo)} target="_blank" rel="noreferrer">
+                <RemoteImage src={assetUrl(data.photo)} alt={data.code} />
               </a>
               <p className="note" style={{ marginTop: 10 }}>Click to open full size.</p>
             </div>

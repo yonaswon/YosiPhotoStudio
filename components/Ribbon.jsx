@@ -11,12 +11,13 @@ const pages = {
   "/products": ["new", "refresh", "export"],
   "/stock": ["new", "refresh", "export"],
   "/batches": ["new", "refresh", "export"],
-  "/purchases": ["refresh", "export"],
+  "/purchases": ["new", "refresh", "export"],
   "/movements": ["refresh", "export"],
   "/cash": ["refresh", "export"],
   "/customers": ["new", "refresh", "export"],
   "/suppliers": ["new", "refresh", "export"],
   "/costs": ["refresh", "export"],
+  "/categories": ["new", "refresh"],
   "/photos": ["refresh"],
   "/stations": ["refresh"],
   "/settings": ["refresh", "export"],
@@ -60,18 +61,15 @@ export default function Ribbon() {
   }
 
   return (
-    <div className="ribbon-bar">
-      {actions.map((action) => (
-        <button key={action} type="button" className="ribbon-btn" onClick={() => act(action)} title={labels[action]}>
-          <img className="ribbon-icon-img" src={`/studio-icons/${icons[action]}`} alt="" />
-          {labels[action]}
-        </button>
-      ))}
-      <div className="ribbon-sep" />
-      <button type="button" className="ribbon-btn" onClick={() => router.refresh()} title="Reload">
-        <span className="ico">🔁</span>
-        Reload
-      </button>
+    <div className="ribbon">
+      <div className="ribbon-bar">
+        {actions.map((action) => (
+          <button key={action} type="button" className="ribbon-btn" onClick={() => act(action)} title={labels[action]}>
+            <img className="ribbon-icon-img" src={`/studio-icons/${icons[action]}`} alt="" />
+            {labels[action]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
