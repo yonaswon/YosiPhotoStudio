@@ -24,12 +24,14 @@ function MoreIcon() {
   );
 }
 
-export default function MobileChrome({ company }) {
+export default function MobileChrome({ company, initialStation }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [online, setOnline] = useState(null);
-  const [stationName, setStationName] = useState("Shop PC");
+  const [online, setOnline] = useState(
+    initialStation && typeof initialStation.online === "boolean" ? initialStation.online : null,
+  );
+  const [stationName, setStationName] = useState(initialStation?.name || "Shop PC");
   const title = pageLabel(pathname);
   const moreActive = !mobilePrimary.some((item) => isActive(pathname, item.href));
 

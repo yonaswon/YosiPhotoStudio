@@ -16,12 +16,16 @@ export default async function DashboardLayout({ children }) {
   if (!store.get(TOKEN_COOKIE)) {
     redirect("/login");
   }
-  const { data, error } = await apiFetch("/settings");
+  const [{ data, error }, { data: stationData }] = await Promise.all([
+    apiFetch("/settings"),
+    apiFetch("/stations"),
+  ]);
+  const station = Array.isArray(stationData) ? stationData[0] : stationData?.stations?.[0] || null;
   return (
     <>
       <LiveProvider />
       <LiveToasts />
-      <MobileChrome company={data?.company_name} />
+      <MobileChrome company={data?.company_name} initialStation={station} />
       <ResponsiveTables />
       <div className="window">
         <div className="shell">
