@@ -356,6 +356,11 @@ tbody tr:last-child td {
   font-weight: 650;
 }
 
+.dot.idle {
+  background: #98a2b3;
+  box-shadow: 0 0 0 3px rgba(152, 162, 179, 0.14);
+}
+
 .category-pill {
   display: inline-flex;
   align-items: center;

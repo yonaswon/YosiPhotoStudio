@@ -28,7 +28,7 @@ export default function MobileChrome({ company }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [online, setOnline] = useState(false);
+  const [online, setOnline] = useState(null);
   const [stationName, setStationName] = useState("Shop PC");
   const title = pageLabel(pathname);
   const moreActive = !mobilePrimary.some((item) => isActive(pathname, item.href));
@@ -51,16 +51,22 @@ export default function MobileChrome({ company }) {
       return undefined;
     }
     let mounted = true;
+    let retries = 0;
+    let retryTimer = 0;
     async function loadStation() {
       try {
         const response = await fetch("/api/data/stations", { cache: "no-store" });
         const data = await response.json();
         const list = data.stations || (Array.isArray(data) ? data : []);
         if (!mounted) return;
+        retries = 0;
         setOnline(Boolean(list[0]?.online));
         if (list[0]?.name) setStationName(list[0].name);
       } catch {
-        if (mounted) setOnline(false);
+        if (mounted && retries < 2) {
+          retries += 1;
+          retryTimer = window.setTimeout(loadStation, 4000);
+        }
       }
     }
     loadStation();
@@ -68,6 +74,7 @@ export default function MobileChrome({ company }) {
     return () => {
       mounted = false;
       clearInterval(timer);
+      clearTimeout(retryTimer);
     };
   }, []);
 
@@ -91,9 +98,9 @@ export default function MobileChrome({ company }) {
           </div>
         </div>
         <span
-          className={`dot ${online ? "on" : "off"}`}
-          title={`${stationName} ${online ? "online" : "offline"}`}
-          aria-label={`${stationName} ${online ? "online" : "offline"}`}
+          className={`dot ${online === null ? "idle" : online ? "on" : "off"}`}
+          title={online === null ? "Checking shop PC" : `${stationName} ${online ? "online" : "offline"}`}
+          aria-label={online === null ? "Checking shop PC" : `${stationName} ${online ? "online" : "offline"}`}
         />
       </header>
 
