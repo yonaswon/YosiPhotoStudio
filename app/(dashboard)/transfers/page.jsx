@@ -3,7 +3,7 @@ import Link from "next/link";
 import Badge from "../../../components/Badge";
 import Pagination from "../../../components/Pagination";
 import { apiFetch } from "../../../lib/api";
-import { assetUrl, dateTime, money, windowStart } from "../../../lib/format";
+import { assetUrl, clean, dateTime, money, shortDate, windowStart } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +15,13 @@ export default async function TransfersPage({ searchParams }) {
   const query = new URLSearchParams({ page: String(page), page_size: "20" });
   if (status) query.set("status", status);
 
-  const { data } = await apiFetch(`/transfers?${query.toString()}`);
+  const [{ data }, { data: summary }] = await Promise.all([
+    apiFetch(`/transfers?${query.toString()}`),
+    apiFetch("/transfers/summary"),
+  ]);
   const result = data || { results: [], count: 0, pages: 1 };
   const rows = result.results || [];
+  const last = summary?.last_transfer;
 
   return (
     <>
@@ -25,8 +29,32 @@ export default async function TransfersPage({ searchParams }) {
         <div>
           <h1>Cash transfers</h1>
           <p className="subtitle">
-            Each window starts where the previous one closed. Approve the deposit slips here or from Telegram.
+            Each window starts where the previous one closed. Approve or reject the transfer here or from Telegram.
           </p>
+        </div>
+        <Link className="btn ghost" href="/employee/transfers">Employee transfer portal</Link>
+      </div>
+
+      <div className="grid grid-4" style={{ marginBottom: 18 }}>
+        <div className="card">
+          <div className="stat-label">Cash available</div>
+          <div className="stat-value">{money(summary?.available)}</div>
+          <div className="stat-hint">Opening {money(summary?.opening_balance)}</div>
+        </div>
+        <div className="card">
+          <div className="stat-label">Cash in / costs</div>
+          <div className="stat-value">{money(summary?.cash_in)}</div>
+          <div className="stat-hint">Costs {money(summary?.costs)}</div>
+        </div>
+        <div className="card">
+          <div className="stat-label">Pending approval</div>
+          <div className="stat-value">{summary?.pending_count || 0}</div>
+          <div className="stat-hint">Approve or reject each transfer</div>
+        </div>
+        <div className="card">
+          <div className="stat-label">Last transfer</div>
+          <div className="stat-value">{last ? money(last.amount) : "-"}</div>
+          <div className="stat-hint">{last ? `${shortDate(last.to_date)} · ${last.status}` : "No transfer yet"}</div>
         </div>
       </div>
 
@@ -60,6 +88,8 @@ export default async function TransfersPage({ searchParams }) {
                 <th className="num">Transferred</th>
                 <th className="num">Left</th>
                 <th>Receipt</th>
+                <th>Submitted by</th>
+                <th>Tran ID / AI</th>
                 <th>PayProof image</th>
                 <th>PayProof</th>
                 <th>Status</th>
@@ -85,6 +115,11 @@ export default async function TransfersPage({ searchParams }) {
                     ) : (
                       <span className="muted">-</span>
                     )}
+                  </td>
+                  <td>{clean(row.submitted_by) || "-"}</td>
+                  <td className="code">
+                    {clean(row.receipt_transaction_id) || "-"}
+                    {row.receipt_ai_status ? <div className="badge grey" style={{ marginTop: 4 }}>{row.receipt_ai_status}</div> : null}
                   </td>
                   <td>
                     {row.proof_image_url || row.proof_transaction_image_url ? (

@@ -28,7 +28,7 @@ export default async function CostsPage({ searchParams }) {
   const result = data || { results: [], count: 0, pages: 1 };
   const rows = result.results || [];
   const productByCode = new Map((productsData?.results || []).map((product) => [product.code, product]));
-  const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const total = rows.reduce((sum, row) => sum + (row.cost_status === "draft" ? 0 : Number(row.amount || 0)), 0);
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function CostsPage({ searchParams }) {
         <div>
           <h1>Product costs</h1>
           <p className="subtitle">
-            Outside-studio costs recorded on sales, by order. These are deducted from the cash collected.
+            Outside-studio costs recorded on sales. Posted costs are deducted from cash; staged costs stay in Draft until the shop records them.
           </p>
         </div>
         <div className="sync-line">
@@ -83,7 +83,11 @@ export default async function CostsPage({ searchParams }) {
                   </td>
                   <td>{clean(row.consignee) || "-"}</td>
                   <td>{clean(row.name)}</td>
-                  <td><span className={`badge ${row.cost_type === "automatic" ? "blue" : "grey"}`}>{row.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
+                  <td>
+                    <span className={`badge ${row.cost_status === "draft" ? "pending" : row.cost_type === "automatic" ? "blue" : "grey"}`}>
+                      {row.cost_status === "draft" ? "Draft" : row.cost_type === "automatic" ? "Automatic" : row.cost_type === "staged" ? "Staged" : row.cost_type === "bonus" ? "Bonus" : "Preferential"}
+                    </span>
+                  </td>
                   <td className="muted code">{clean(row.product_code) || "-"}</td>
                   <td><span className="category-pill">{clean(productByCode.get(row.product_code)?.category) || "Uncategorized"}</span></td>
                   <td className="num">{row.quantity ?? 1}</td>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { API_URL, TOKEN_COOKIE } from "../../../lib/config";
+import { API_URL, ROLE_COOKIE, TOKEN_COOKIE } from "../../../lib/config";
 
 export async function POST(request) {
   let body;
@@ -42,6 +42,12 @@ export async function POST(request) {
 
   const result = NextResponse.json({ ok: true, user: data && data.user });
   result.cookies.set(TOKEN_COOKIE, data.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 12,
+  });
+  result.cookies.set(ROLE_COOKIE, (data?.user?.role || "admin"), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",

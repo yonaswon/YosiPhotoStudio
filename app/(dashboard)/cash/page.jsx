@@ -1,3 +1,4 @@
+import CashEntryForm from "../../../components/CashEntryForm";
 import Pagination from "../../../components/Pagination";
 import { apiFetch } from "../../../lib/api";
 import { clean, dateTime, money } from "../../../lib/format";
@@ -18,15 +19,19 @@ export default async function CashPage({ searchParams }) {
       <div className="page-head">
         <div>
           <h1>Cash ledger</h1>
-          <p className="subtitle">Cash and transfer entries recorded by the studio.</p>
+          <p className="subtitle">Cash and transfer entries recorded by the studio or added by the admin.</p>
         </div>
+        <CashEntryForm />
       </div>
 
       <form className="toolbar" action="/cash">
         <select className="input" name="kind" defaultValue={kind}>
           <option value="">All entries</option>
           <option value="sale_cash">Sale cash</option>
+          <option value="admin_cash">Admin cash</option>
           <option value="cost">Cost</option>
+          <option value="lunch">Lunch</option>
+          <option value="bonus">Bonus</option>
           <option value="transfer_out">Transfer out</option>
         </select>
         <button className="btn ghost" type="submit">Filter</button>

@@ -323,7 +323,7 @@ export default function ProductsAdmin({ initialCategory = "" }) {
                 {(drawer.product.costs || []).map((cost) => (
                   <tr key={cost.id}>
                     <td>{clean(cost.name)}</td>
-                    <td><span className={`badge ${cost.cost_type === "automatic" ? "blue" : "grey"}`}>{cost.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
+                    <td><span className={`badge ${cost.cost_type === "automatic" ? "blue" : "grey"}`}>{cost.cost_type === "automatic" ? "Automatic" : cost.cost_type === "staged" ? "Staged" : "Preferential"}</span></td>
                     <td className="num">{money(cost.amount)}</td>
                     <td><span className={`badge ${cost.is_active ? "green" : "grey"}`}>{cost.is_active ? "active" : "off"}</span></td>
                     <td className="num">
@@ -355,6 +355,7 @@ export default function ProductsAdmin({ initialCategory = "" }) {
                   <select className="input" value={costForm.cost_type} onChange={(event) => setCostForm({ ...costForm, cost_type: event.target.value })}>
                     <option value="preferential">Preferential — cashier selects it</option>
                     <option value="automatic">Automatic — always added</option>
+                    <option value="staged">Staged — saved as draft until recorded</option>
                   </select>
                 </div>
               </div>

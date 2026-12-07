@@ -72,6 +72,8 @@ export default async function DailyPage() {
               <th className="num">Sales</th>
               <th className="num">Collected</th>
               <th className="num">Costs</th>
+              <th className="num">Lunch</th>
+              <th className="num">Bonus</th>
               <th className="num">Profit</th>
               <th>Trend</th>
             </tr>
@@ -84,6 +86,8 @@ export default async function DailyPage() {
                 <td className="num">{money(row.sales)}</td>
                 <td className="num">{money(row.collected)}</td>
                 <td className="num">{money(row.costs)}</td>
+                <td className="num">{money(row.lunch)}</td>
+                <td className="num">{money(row.bonus)}</td>
                 <td className={`num ${row.profit >= 0 ? "value-pos" : "value-neg"}`}>{money(row.profit)}</td>
                 <td>
                   <span className="mini-bar" style={{ width: `${Math.round((Number(row.sales || 0) / max) * 100)}%` }} />

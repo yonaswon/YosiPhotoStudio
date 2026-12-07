@@ -18,9 +18,13 @@ export default async function PaymentsPage({ searchParams }) {
   if (q) query.set("q", q);
   if (kind) query.set("kind", kind);
 
-  const { data } = await apiFetch(`/payments?${query.toString()}`);
+  const [{ data }, { data: proofsData }] = await Promise.all([
+    apiFetch(`/payments?${query.toString()}`),
+    apiFetch("/proofs?unlinked=1&page_size=10"),
+  ]);
   const result = data || { results: [], count: 0, pages: 1 };
   const rows = result.results || [];
+  const proofs = proofsData?.results || [];
   const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
 
   return (
@@ -89,6 +93,41 @@ export default async function PaymentsPage({ searchParams }) {
           </table>
         ) : (
           <div className="empty">No payments matched.</div>
+        )}
+      </div>
+
+      <div className="card" style={{ marginTop: 18, padding: 0, overflow: "hidden" }}>
+        <div style={{ padding: "18px 22px 0" }}>
+          <h2 className="card-title">Unconnected PayProof receipts</h2>
+          <p className="note">Receipts the shop PC can still connect to a pending bank line. Connection is done on the shop PC.</p>
+        </div>
+        {proofs.length ? (
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>PayProof ID</th>
+                <th>Bank</th>
+                <th>Reference</th>
+                <th className="num">Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {proofs.map((proof) => (
+                <tr key={proof.payproof_id}>
+                  <td className="muted">{dateTime(proof.verified_at || proof.transaction_date || proof.created_at)}</td>
+                  <td>#{proof.payproof_id}</td>
+                  <td>{proof.bank || "-"}</td>
+                  <td className="code">{proof.reference || "-"}</td>
+                  <td className="num">{proof.amount == null ? "-" : money(proof.amount)}</td>
+                  <td><Badge status={proof.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="empty">No unconnected PayProof receipts.</div>
         )}
       </div>
 

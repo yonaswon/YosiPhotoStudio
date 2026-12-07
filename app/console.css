@@ -327,6 +327,18 @@ tbody tr:hover td {
   background: #f9fbfe;
 }
 
+tbody tr.row-collected-outside td {
+  background: var(--red-soft);
+}
+
+tbody tr.row-collected-outside:hover td {
+  background: #fde4e1;
+}
+
+tbody tr.row-collected-outside td:first-child {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
 tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -1357,5 +1369,74 @@ select.input {
 
   .live-toast {
     max-width: none;
+  }
+}
+
+/* employee transfer portal */
+.employee-shell {
+  min-height: 100vh;
+  background: var(--ui-bg);
+}
+
+.employee-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--ui-line);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+
+.employee-brand,
+.employee-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.employee-brand .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(135deg, #1f6feb, #3b9dff);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.employee-user {
+  color: var(--ui-muted);
+  font-size: 12.5px;
+}
+
+.employee-main {
+  padding: 22px 26px 36px;
+}
+
+.employee-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .employee-topbar {
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+
+  .employee-user {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .employee-main {
+    padding: 16px 14px 28px;
   }
 }

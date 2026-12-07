@@ -8,7 +8,7 @@ export default function UsersPage() {
       <div className="page-head">
         <div>
           <h1>Users</h1>
-          <p className="subtitle">Backend users and manager permissions.</p>
+          <p className="subtitle">Admins see the full dashboard. Employees can only use the transfer portal.</p>
         </div>
       </div>
       <UsersAdmin />

@@ -35,7 +35,8 @@ export default async function SaleDetailPage({ params }) {
           </p>
         </div>
         <div className="pill-row">
-          <Badge status={data.is_completed ? "settled" : data.has_credit ? "pending" : "approved"} />
+          <Badge status={data.has_credit ? "pending" : data.is_completed ? "settled" : "approved"} />
+          {data.is_big_order ? <span className="badge blue">Big order</span> : null}
           {data.job_stage ? <span className="badge blue">{data.job_stage}</span> : null}
           {data.station ? <span className="badge grey">{data.station}</span> : null}
         </div>
@@ -137,11 +138,15 @@ export default async function SaleDetailPage({ params }) {
                   {costs.map((cost, index) => (
                     <tr key={`${cost.name}-${index}`}>
                       <td>{clean(cost.name)}</td>
-                      <td><span className={`badge ${cost.cost_type === "automatic" ? "blue" : "grey"}`}>{cost.cost_type === "automatic" ? "Automatic" : "Preferential"}</span></td>
+                      <td>
+                        <span className={`badge ${cost.cost_status === "draft" ? "pending" : cost.cost_type === "automatic" ? "blue" : "grey"}`}>
+                          {cost.cost_status === "draft" ? "Draft" : cost.cost_type === "automatic" ? "Automatic" : cost.cost_type === "staged" ? "Staged" : cost.cost_type === "bonus" ? "Bonus" : "Preferential"}
+                        </span>
+                      </td>
                       <td className="num">{cost.quantity ?? 1}</td>
                       <td className="num">{money(cost.unit_amount ?? cost.amount)}</td>
                       <td className="num">{money(cost.amount)}</td>
-                      <td className="muted">{dateTime(cost.paid_at)}</td>
+                      <td className="muted">{dateTime(cost.posted_at || cost.paid_at)}</td>
                     </tr>
                   ))}
                   <tr>
@@ -176,6 +181,24 @@ export default async function SaleDetailPage({ params }) {
                 <span className="muted">Product costs</span>
                 <span className="code">{money(data.cost_total)}</span>
               </div>
+              {Number(data.draft_cost_total || 0) > 0 ? (
+                <div className="row">
+                  <span className="muted">Staged costs (not recorded)</span>
+                  <span className="code">{money(data.draft_cost_total)}</span>
+                </div>
+              ) : null}
+              {data.is_big_order ? (
+                <div className="row">
+                  <span className="muted">Big-order minimum</span>
+                  <span className="code">{money((Number(data.grand_total) * Number(data.min_deposit_percent || 20)) / 100)} ({data.min_deposit_percent}%)</span>
+                </div>
+              ) : null}
+              {Number(data.photo_count || 0) > 0 ? (
+                <div className="row">
+                  <span className="muted">Photos recorded</span>
+                  <span className="code">{data.photo_count}</span>
+                </div>
+              ) : null}
               <div className="row total">
                 <span>Cash after costs</span>
                 <span>{money(Number(data.received_amount) - Number(data.cost_total))}</span>

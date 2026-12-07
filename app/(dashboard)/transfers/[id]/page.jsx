@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import Badge from "../../../../components/Badge";
 import RemoteImage from "../../../../components/RemoteImage";
-import TransferActions from "../../../../components/TransferActions";
+import TransferApproval from "../../../../components/TransferApproval";
 import { apiFetch } from "../../../../lib/api";
 import { assetUrl, clean, dateTime, money, shortDate, windowStart } from "../../../../lib/format";
 
@@ -33,7 +33,7 @@ export default async function TransferDetailPage({ params }) {
         <div className="pill-row">
           {data.proof_status ? <Badge status={data.proof_status} /> : null}
           <Badge status={data.status === "pending" && data.proof_status === "verified" ? "verified" : data.status} />
-          <TransferActions id={data.id} status={data.status} />
+          {data.submitted_via === "employee_web" ? <span className="badge blue">Employee web</span> : null}
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default async function TransferDetailPage({ params }) {
               <dd>{data.approved_at ? dateTime(data.approved_at) : "-"}</dd>
             </dl>
             <div style={{ marginTop: 16 }}>
-              <TransferActions id={data.id} status={data.status} />
+              <TransferApproval data={data} />
             </div>
           </div>
 
@@ -159,6 +159,24 @@ export default async function TransferDetailPage({ params }) {
               <p className="note">No PayProof receipt is attached to this transfer.</p>
             )}
           </div>
+
+          {data.receipt_transaction_id || data.receipt_amount !== null ? (
+            <div className="card">
+              <h2 className="card-title">Buna Bank receipt reading</h2>
+              <dl className="def-list">
+                <dt>Transaction ID</dt>
+                <dd className="code">{clean(data.receipt_transaction_id) || "-"}</dd>
+                <dt>AI amount</dt>
+                <dd>{data.receipt_amount !== null && data.receipt_amount !== undefined ? money(data.receipt_amount) : "-"}</dd>
+                <dt>Receipt date</dt>
+                <dd>{data.receipt_date ? shortDate(data.receipt_date) : "-"}</dd>
+                <dt>AI status</dt>
+                <dd><span className={`badge ${data.receipt_ai_status === "mismatch" ? "amber" : data.receipt_ai_status === "matched" ? "green" : "grey"}`}>{data.receipt_ai_status || "manual review"}</span></dd>
+                <dt>Confidence</dt>
+                <dd>{data.receipt_ai_confidence !== null && data.receipt_ai_confidence !== undefined ? `${Math.round(Number(data.receipt_ai_confidence) * 100)}%` : "-"}</dd>
+              </dl>
+            </div>
+          ) : null}
 
           {data.receipt || proof?.receipt ? (
             <div className="card photo-card">

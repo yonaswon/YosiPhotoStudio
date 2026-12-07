@@ -11,7 +11,7 @@ const empty = {
   last_name: "",
   email: "",
   password: "",
-  is_staff: true,
+  role: "admin",
   is_active: true,
 };
 
@@ -57,7 +57,7 @@ export default function UsersAdmin() {
       last_name: row.last_name || "",
       email: row.email || "",
       password: "",
-      is_staff: Boolean(row.is_staff),
+      role: row.role === "employee" ? "employee" : "admin",
       is_active: Boolean(row.is_active),
     });
     setStatus("");
@@ -73,7 +73,8 @@ export default function UsersAdmin() {
       first_name: form.first_name,
       last_name: form.last_name,
       email: form.email,
-      is_staff: Boolean(form.is_staff),
+      role: form.role,
+      is_staff: form.role === "admin",
       is_active: Boolean(form.is_active),
     };
     if (form.password) body.password = form.password;
@@ -114,7 +115,7 @@ export default function UsersAdmin() {
               <th>Username</th>
               <th>Name</th>
               <th>Email</th>
-              <th>Manager</th>
+              <th>Role</th>
               <th>Active</th>
               <th>Last login</th>
               <th />
@@ -126,7 +127,7 @@ export default function UsersAdmin() {
                 <td className="code">{clean(row.username)}</td>
                 <td>{clean(row.name)}</td>
                 <td>{clean(row.email) || "-"}</td>
-                <td>{row.is_staff ? "yes" : "no"}</td>
+                <td><span className={`badge ${row.role === "employee" ? "blue" : "green"}`}>{row.role === "employee" ? "Employee" : "Admin"}</span></td>
                 <td>{row.is_active ? "yes" : "no"}</td>
                 <td className="muted">{row.last_login ? new Date(row.last_login).toLocaleString() : "never"}</td>
                 <td className="num"><button className="btn small ghost" onClick={() => openEdit(row)}>Edit</button></td>
@@ -162,10 +163,13 @@ export default function UsersAdmin() {
               <label>{drawer?.mode === "new" ? "Password" : "New password (optional)"}</label>
               <input className="input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </div>
-            <label className="field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <input type="checkbox" checked={form.is_staff} onChange={(e) => setForm({ ...form, is_staff: e.target.checked })} />
-              Manager access
-            </label>
+            <div className="field">
+              <label>Role</label>
+              <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                <option value="admin">Admin — full dashboard</option>
+                <option value="employee">Employee — transfers only</option>
+              </select>
+            </div>
             <label className="field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
               Active

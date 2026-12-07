@@ -31,7 +31,7 @@ export default function LoginPage() {
         setError(data.error || `Login failed (HTTP ${response.status}).`);
         return;
       }
-      router.push("/");
+      router.push(data.user?.role === "employee" ? "/employee/transfers" : "/");
       router.refresh();
     } catch {
       setError("Cannot reach the shop server. Check the backend and the network, then try again.");
@@ -52,7 +52,7 @@ export default function LoginPage() {
         </div>
         <h1>Welcome back</h1>
         <p className="subtitle" style={{ marginBottom: 22 }}>
-          Sign in with your shop administrator account.
+          Sign in with your studio account.
         </p>
         {error ? <div className="error">{error}</div> : null}
         <form onSubmit={submit}>
