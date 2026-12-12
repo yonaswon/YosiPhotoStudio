@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { money } from "../lib/format";
+
 function localInput(value) {
   const date = value ? new Date(value) : new Date();
   if (date.getMilliseconds() > 0) {
@@ -25,6 +27,7 @@ export default function TransferApproval({ data }) {
   const [note, setNote] = useState(data.admin_note || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const projected = Number(data.available_before || 0) - Number(amount || 0);
 
   if (data.status === "approved") {
     return <p className="note">This transfer is approved.</p>;
@@ -82,7 +85,10 @@ export default function TransferApproval({ data }) {
         <div className="field">
           <label>Approved amount</label>
           <input className="input" type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <span className="field-hint">Available before transfer {Number(data.available_before || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+          <span className={`field-hint ${projected < 0 ? "value-neg" : ""}`}>
+            Available before transfer {money(data.available_before)}
+            {projected < 0 ? ` — cash will go negative (${money(projected)})` : ""}
+          </span>
         </div>
         <div className="field">
           <label>Admin note</label>

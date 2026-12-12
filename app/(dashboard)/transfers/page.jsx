@@ -38,7 +38,7 @@ export default async function TransfersPage({ searchParams }) {
       <div className="grid grid-4" style={{ marginBottom: 18 }}>
         <div className="card">
           <div className="stat-label">Cash available</div>
-          <div className="stat-value">{money(summary?.available)}</div>
+          <div className={`stat-value ${Number(summary?.available || 0) < 0 ? "value-neg" : ""}`}>{money(summary?.available)}</div>
           <div className="stat-hint">Opening {money(summary?.opening_balance)}</div>
         </div>
         <div className="card">
@@ -106,7 +106,7 @@ export default async function TransfersPage({ searchParams }) {
                   <td className="num">{money(row.cash_in)}</td>
                   <td className="num">{money(row.costs)}</td>
                   <td className="num code">{money(row.amount)}</td>
-                  <td className="num">{money(row.balance_after)}</td>
+                  <td className={`num ${Number(row.balance_after || 0) < 0 ? "value-neg" : ""}`}>{money(row.balance_after)}</td>
                   <td>
                     {row.receipt ? (
                       <a href={assetUrl(row.receipt)} target="_blank" rel="noreferrer">
@@ -120,6 +120,7 @@ export default async function TransfersPage({ searchParams }) {
                   <td className="code">
                     {clean(row.receipt_transaction_id) || "-"}
                     {row.receipt_ai_status ? <div className="badge grey" style={{ marginTop: 4 }}>{row.receipt_ai_status}</div> : null}
+                    {row.duplicate_transaction ? <div className="badge red" style={{ marginTop: 4 }}>Duplicate</div> : null}
                   </td>
                   <td>
                     {row.proof_image_url || row.proof_transaction_image_url ? (

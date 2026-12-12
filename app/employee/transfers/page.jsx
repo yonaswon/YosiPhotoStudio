@@ -9,7 +9,7 @@ export default function EmployeeTransfersPage() {
         <div>
           <h1>Transfers</h1>
           <p className="subtitle">
-            Collect the shop cash and transfer it to the admin. Attach the Buna Bank receipt, verify the amount, and submit for admin approval.
+            Enter the transfer amount and attach the Buna Bank receipt. The admin will verify and approve it.
           </p>
         </div>
       </div>

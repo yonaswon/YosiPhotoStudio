@@ -37,6 +37,20 @@ export default async function TransferDetailPage({ params }) {
         </div>
       </div>
 
+      {data.duplicate_transfers?.length ? (
+        <div className="readonly-banner" style={{ marginBottom: 16 }}>
+          <span className="badge red" style={{ marginRight: 8 }}>Duplicate</span>
+          This transaction ID is also used on{" "}
+          {data.duplicate_transfers.map((other, index) => (
+            <span key={other.id}>
+              <Link href={`/transfers/${other.id}`}>#{other.id}</Link>
+              {` (${money(other.amount)} · ${other.status})`}
+              {index < data.duplicate_transfers.length - 1 ? ", " : "."}
+            </span>
+          ))}
+        </div>
+      ) : null}
+
       <div className="detail-grid">
         <div className="stack">
           <div className="card">
@@ -45,9 +59,9 @@ export default async function TransferDetailPage({ params }) {
               <div className="row"><span className="muted">Opening balance</span><span className="code">{money(data.opening_balance)}</span></div>
               <div className="row"><span className="muted">Cash collected</span><span className="code">{money(data.cash_in)}</span></div>
               <div className="row"><span className="muted">Product costs</span><span className="code">{money(data.costs)}</span></div>
-              <div className="row"><span className="muted">Available before transfer</span><span className="code">{money(data.available_before)}</span></div>
+              <div className="row"><span className="muted">Available before transfer</span><span className={`code ${Number(data.available_before || 0) < 0 ? "value-neg" : ""}`}>{money(data.available_before)}</span></div>
               <div className="row total"><span>Transferred to admin</span><span>{money(data.amount)}</span></div>
-              <div className="row"><span className="muted">Left for next window</span><span className="code">{money(data.balance_after)}</span></div>
+              <div className="row"><span className="muted">Left for next window</span><span className={`code ${Number(data.balance_after || 0) < 0 ? "value-neg" : ""}`}>{money(data.balance_after)}</span></div>
             </div>
           </div>
 
