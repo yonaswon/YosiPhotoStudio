@@ -1,0 +1,56 @@
+/* Stock workspace + dialogs (loaded by components/workspaces/StockWorkspace.jsx) */
+
+.stk-dialog-intro,
+.stk-dialog-caption {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  color: var(--c-muted, #5b6777);
+  line-height: 1.45;
+}
+
+.stk-dialog-heading {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #102a43;
+}
+
+.stk-available {
+  font-size: 11.5px;
+  color: var(--c-muted, #5b6777);
+}
+
+.stk-available strong {
+  color: #102a43;
+}
+
+.stk-preview {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--c-muted, #5b6777);
+}
+
+.stk-preview.value-neg {
+  color: var(--c-red, #a31f16);
+  font-weight: 700;
+}
+
+.stk-inline-error {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.stk-qty {
+  font-weight: 700;
+}
+
+.ws-grid td.stk-note {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stk-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}

@@ -1,0 +1,36 @@
+/* Sales Report workspace — scoped to .ws-sales-report so other screens are untouched. */
+
+.ws-sales-report .sr-meta {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--c-muted);
+}
+
+.ws-sales-report .ws-banner.sr-banner {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.ws-sales-report .sr-banner-text {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-sales-report .sr-banner .btnx {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .ws-sales-report .ws-tab {
+    min-height: 36px;
+    padding: 0 13px;
+  }
+
+  .ws-sales-report .sr-meta {
+    font-size: 12px;
+  }
+}

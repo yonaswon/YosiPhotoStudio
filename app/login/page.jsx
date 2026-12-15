@@ -46,8 +46,8 @@ export default function LoginPage() {
         <div className="brand" style={{ padding: 0, marginBottom: 22 }}>
           <div className="brand-mark">YP</div>
           <div>
-            <div className="brand-name">Yosi Photo Studio</div>
-            <div className="brand-sub">Admin console</div>
+            <div className="brand-name">Admin Yosi Studio Controller</div>
+            <div className="brand-sub">Yosi Photo Studio</div>
           </div>
         </div>
         <h1>Welcome back</h1>

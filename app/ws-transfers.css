@@ -1,0 +1,410 @@
+/* Cash & Transfers workspace (CashTransfersWorkspace + TransfersDialog + TransferDetailDialog + AdminCashDialog) */
+
+/* ---------------- root page */
+.ct-ribbon .rb-btn.primary {
+  background: linear-gradient(#eaf3fc, #cfe2f6);
+  border-color: #7f9db9;
+  color: #17375e;
+  font-weight: 700;
+}
+.ct-ribbon .rb-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(#e0effd, #bcd8f4);
+  border-color: #6f92b5;
+}
+.ct-head {
+  margin-bottom: 12px;
+}
+.ct-cash-line {
+  font-size: 22px;
+  font-weight: 700;
+  color: #102a43;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ct-cash-line .value-neg {
+  color: var(--c-red);
+}
+.ct-head-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ct-head-loading {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+}
+.ct-grid-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #17375e;
+}
+.ct-grid-hint {
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--c-muted);
+}
+.ct-days {
+  min-width: 660px;
+}
+.ct-entries {
+  min-width: 540px;
+}
+.ct-entries td.ct-note,
+.ct-entries th.ct-note {
+  white-space: normal;
+  min-width: 150px;
+  max-width: 460px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- transfers list dialog */
+.ct-status-line {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.45;
+}
+.ct-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ct-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ct-chip {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #a9b7c8;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #e9edf2);
+  color: #334155;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ct-chip:hover:not(:disabled) {
+  background: linear-gradient(#f5f9fd, #dcebfa);
+  border-color: #8fb3d9;
+}
+.ct-chip.active {
+  background: linear-gradient(#e3effc, #cfe3f8);
+  border-color: #7f9db9;
+  color: #0f3d6e;
+  font-weight: 700;
+}
+.ct-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ct-search {
+  flex: 1 1 170px;
+  min-width: 130px;
+  max-width: 260px;
+}
+.ct-transfers-grid {
+  min-width: 940px;
+}
+.ct-transfers-grid tbody tr.selected td:first-child {
+  box-shadow: inset 3px 0 0 #1f5f9f;
+}
+.ct-transfers-grid tbody tr.selected.row-danger td {
+  background: #f9caca !important;
+}
+.ct-transfers-grid tbody tr.selected.row-danger td:first-child {
+  box-shadow: inset 3px 0 0 #991b1b;
+}
+.ct-transfers-grid tbody tr.selected.row-muted td {
+  background: #e5e7eb !important;
+}
+.ct-transfers-grid tbody tr.selected.row-muted td:first-child {
+  box-shadow: inset 3px 0 0 #6b7280;
+}
+@media (min-width: 641px) {
+  .ct-transfers-wrap {
+    max-height: 55vh;
+  }
+}
+.ct-cell-sub {
+  display: block;
+  width: fit-content;
+  margin-top: 2px;
+}
+.ct-pager-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--c-muted);
+}
+
+/* ---------------- transfer detail dialog */
+.ct-detail-grid {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .ct-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.ct-detail-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct-detail-left .ws-banner {
+  margin-bottom: 0;
+}
+.ct-detail-right {
+  min-width: 0;
+}
+@media (min-width: 901px) {
+  .ct-detail-right {
+    position: sticky;
+    top: 0;
+  }
+}
+.ct-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct-dates {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.ct-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ct-amount-row .inputx {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.ct-unit {
+  font-size: 12px;
+  color: #5b6777;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ct-proj {
+  margin-top: 1px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+.ct-proj strong {
+  color: #1f2937;
+  font-weight: 700;
+}
+.ct-proj strong.value-neg {
+  color: var(--c-red);
+}
+.ct-dup-box {
+  padding: 10px 12px;
+  border: 1px solid #f1b5ae;
+  border-radius: 3px;
+  background: #fef3f2;
+  color: #991b1b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ct-dup-title {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.ct-dup-box p {
+  margin: 0;
+}
+.ct-dup-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.ct-dup-box li {
+  margin-top: 3px;
+}
+.ct-dup-box .linkx {
+  color: #991b1b;
+  font-weight: 700;
+}
+.ct-dup-box .linkx:hover {
+  color: #6b1010;
+}
+.ct-none {
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+.ct-proof-grid {
+  margin-top: 8px;
+}
+.ct-thumb-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+}
+.ct-thumb-btn img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border: 1px solid #c3cedb;
+  border-radius: 2px;
+  background: #eef1f5;
+}
+.ct-history-table {
+  font-size: 11.5px;
+}
+.ct-history-table th,
+.ct-history-table td {
+  padding: 4px 6px;
+}
+.ct-entries-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dbe2ea;
+  border-radius: 3px;
+  background: #fff;
+  overflow: hidden;
+  font-size: 11.5px;
+}
+.ct-entry-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #edf1f5;
+  align-items: baseline;
+}
+.ct-entry-row:last-child {
+  border-bottom: 0;
+}
+.ct-entry-note {
+  grid-column: 2 / -1;
+  color: var(--c-muted);
+  overflow-wrap: anywhere;
+}
+.ct-receipt-box {
+  background: #e1e5eb;
+  border: 1px solid #b3bfcd;
+  border-radius: 3px;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.ct-receipt-box img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.ct-receipt-msg {
+  padding: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.45;
+}
+.ct-receipt-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.ct-receipt-caption {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #5b6777;
+  line-height: 1.4;
+  min-height: 16px;
+}
+.ct-receipt-caption.err {
+  color: #a31f16;
+  font-weight: 600;
+}
+
+/* ---------------- add cash dialog */
+.ct-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct-add-head {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #102a43;
+  line-height: 1.3;
+}
+.ct-add-caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-muted);
+  line-height: 1.45;
+}
+.ct-inline-err {
+  color: #a31f16;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------------- mobile */
+@media (max-width: 640px) {
+  .ct-cash-line {
+    font-size: 20px;
+  }
+  .ct-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .ct-receipt-box {
+    min-height: 220px;
+  }
+  .ct-receipt-box img {
+    max-height: 46vh;
+  }
+  .ct-entry-row {
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+  }
+  .ct-pager-row .btnx.sm {
+    flex: 0 1 auto;
+  }
+}

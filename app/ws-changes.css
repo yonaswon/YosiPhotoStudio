@@ -1,0 +1,203 @@
+/* Latest changes workspace — scoped to .ws-changes so other screens stay untouched. */
+
+.ws-changes .ws-rb-summary {
+  flex: 1 1 210px;
+  min-width: 0;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ws-changes .ws-stat-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-changes .ws-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  background: linear-gradient(#fcfdfe, #f4f7fa);
+  border-bottom: 1px solid #dbe2ea;
+}
+
+.ws-changes .ws-card-head-copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.ws-changes .ws-card-head .ws-card-title {
+  margin: 0;
+}
+
+.ws-changes .ws-card-note {
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ws-changes .ws-card-foot {
+  padding: 7px 10px;
+  border-top: 1px solid #e3e8ee;
+  background: #fbfcfd;
+}
+
+.ws-changes .ws-new-hint {
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.5;
+  height: auto;
+}
+
+.ws-changes .ws-new-hint:hover {
+  filter: brightness(0.97);
+}
+
+.ws-changes .ws-banner.ws-banner-row {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.ws-changes .ws-banner-text {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-changes .ws-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---- activity grid ---- */
+.ws-changes .ws-ev-detail {
+  min-width: 150px;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+  line-height: 1.38;
+}
+
+.ws-changes .ws-grid tbody tr.ws-ev-open td {
+  background: #e8f2fc !important;
+}
+
+.ws-changes .ws-grid tbody tr.ws-ev-expand-row td,
+.ws-changes .ws-grid tbody tr.ws-ev-expand-row:hover td {
+  padding: 0 !important;
+  white-space: normal;
+  background: #f3f7fb !important;
+  border-bottom: 1px solid #a8b2bf;
+}
+
+.ws-changes .ws-ev-json-wrap {
+  padding: 9px 12px 11px;
+}
+
+.ws-changes .ws-ev-json-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #17375e;
+}
+
+.ws-changes .ws-ev-json {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 280px;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #c9d4e0;
+  border-radius: 2px;
+  color: #1f2937;
+  font-family: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+/* ---- station + queue cards ---- */
+.ws-changes .ws-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ws-changes .ws-inline-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.ws-changes .ws-station-select {
+  width: auto;
+  min-width: 150px;
+  max-width: 100%;
+}
+
+.ws-changes .ws-q-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e3e8ee;
+  background: #fff;
+}
+
+.ws-changes .ws-q-err-cell {
+  min-width: 110px;
+}
+
+.ws-changes .ws-q-err {
+  display: inline-block;
+  max-width: 240px;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .ws-changes .ws-rb-summary {
+    flex-basis: 100%;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .ws-changes .ws-ev-detail {
+    min-width: 120px;
+    max-width: 220px;
+  }
+
+  .ws-changes .ws-q-err {
+    max-width: 180px;
+  }
+
+  .ws-changes .ws-ev-json {
+    max-height: 230px;
+  }
+
+  .ws-changes .ws-card-head {
+    align-items: flex-start;
+  }
+}

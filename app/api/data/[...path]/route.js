@@ -34,11 +34,21 @@ async function forward(request, context, method) {
       { status: 502 },
     );
   }
-  const text = await response.text();
-  return new NextResponse(text, {
-    status: response.status,
-    headers: { "Content-Type": response.headers.get("content-type") || "application/json" },
-  });
+  const contentType = response.headers.get("content-type") || "application/json";
+  const headers = new Headers();
+  headers.set("Content-Type", contentType);
+  const disposition = response.headers.get("content-disposition");
+  if (disposition) headers.set("Content-Disposition", disposition);
+  headers.set("Cache-Control", "no-store");
+
+  // Exports (xlsx / pdf / csv) are binary — never pass them through text().
+  const isText = /json|text\/|xml|javascript/i.test(contentType);
+  if (isText) {
+    const text = await response.text();
+    return new NextResponse(text, { status: response.status, headers });
+  }
+  const buffer = await response.arrayBuffer();
+  return new NextResponse(buffer, { status: response.status, headers });
 }
 
 export async function GET(request, context) {
