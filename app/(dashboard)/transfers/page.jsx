@@ -29,7 +29,7 @@ export default async function TransfersPage({ searchParams }) {
         <div>
           <h1>Cash transfers</h1>
           <p className="subtitle">
-            Each window starts where the previous one closed. Approve or reject the transfer here or from Telegram.
+            Each row shows the cash counted for one period, the cash transferred to the admin, and the cash left after the transfer. Cash on hand drops only after approval.
           </p>
         </div>
         <Link className="btn ghost" href="/employee/transfers">Employee transfer portal</Link>
@@ -49,7 +49,7 @@ export default async function TransfersPage({ searchParams }) {
         <div className="card">
           <div className="stat-label">Pending approval</div>
           <div className="stat-value">{summary?.pending_count || 0}</div>
-          <div className="stat-hint">Approve or reject each transfer</div>
+          <div className="stat-hint">Cash on hand changes only after approval</div>
         </div>
         <div className="card">
           <div className="stat-label">Last transfer</div>
@@ -82,17 +82,17 @@ export default async function TransfersPage({ searchParams }) {
             <thead>
               <tr>
                 <th>#</th>
-                <th>Window</th>
+                <th>Cash period covered</th>
                 <th className="num">Cash in</th>
                 <th className="num">Costs</th>
-                <th className="num">Transferred</th>
-                <th className="num">Left</th>
+                <th className="num">Transfer cash</th>
+                <th className="num">After transfer</th>
                 <th>Receipt</th>
                 <th>Submitted by</th>
-                <th>Tran ID / AI</th>
+                <th>Buna transaction ID / AI</th>
                 <th>PayProof image</th>
                 <th>PayProof</th>
-                <th>Status</th>
+                <th>Approval status</th>
                 <th />
               </tr>
             </thead>
@@ -120,7 +120,11 @@ export default async function TransfersPage({ searchParams }) {
                   <td className="code">
                     {clean(row.receipt_transaction_id) || "-"}
                     {row.receipt_ai_status ? <div className="badge grey" style={{ marginTop: 4 }}>{row.receipt_ai_status}</div> : null}
-                    {row.duplicate_transaction ? <div className="badge red" style={{ marginTop: 4 }}>Duplicate</div> : null}
+                    {row.duplicate_transaction ? (
+                      <div className="badge red" style={{ marginTop: 4 }}>
+                        {row.duplicate_level === "duplicate" ? "Duplicate - see details" : "Check duplicate - see details"}
+                      </div>
+                    ) : null}
                   </td>
                   <td>
                     {row.proof_image_url || row.proof_transaction_image_url ? (

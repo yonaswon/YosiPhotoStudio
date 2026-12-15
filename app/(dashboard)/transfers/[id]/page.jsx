@@ -16,6 +16,8 @@ export default async function TransferDetailPage({ params }) {
 
   const entries = data.entries || [];
   const proof = data.proof_detail;
+  const duplicateInfo = data.duplicate_info || null;
+  const duplicateMatches = duplicateInfo?.matches?.length ? duplicateInfo.matches : (data.duplicate_transfers || []);
 
   return (
     <>
@@ -37,31 +39,45 @@ export default async function TransferDetailPage({ params }) {
         </div>
       </div>
 
-      {data.duplicate_transfers?.length ? (
-        <div className="readonly-banner" style={{ marginBottom: 16 }}>
-          <span className="badge red" style={{ marginRight: 8 }}>Duplicate</span>
-          This transaction ID is also used on{" "}
-          {data.duplicate_transfers.map((other, index) => (
-            <span key={other.id}>
-              <Link href={`/transfers/${other.id}`}>#{other.id}</Link>
-              {` (${money(other.amount)} · ${other.status})`}
-              {index < data.duplicate_transfers.length - 1 ? ", " : "."}
+      {duplicateMatches.length ? (
+        <div className="duplicate-banner" style={{ marginBottom: 16 }}>
+          <div>
+            <span className="badge red" style={{ marginRight: 8 }}>
+              {duplicateInfo?.level === "duplicate" ? "Duplicate" : "Check duplicate"}
             </span>
-          ))}
+            <strong>
+              {duplicateInfo?.level === "duplicate"
+                ? "Duplicate Buna transaction ID detected - please see the details."
+                : "Same Buna transaction ID found, but the amount or details differ - please see the details."}
+            </strong>
+          </div>
+          {duplicateInfo?.message ? <div style={{ marginTop: 6 }}>{duplicateInfo.message}</div> : null}
+          <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+            {duplicateMatches.map((other) => (
+              <li key={other.id} style={{ marginTop: 4 }}>
+                <Link href={`/transfers/${other.id}`}>Transfer #{other.id}</Link>
+                {` - ${money(other.amount)} ETB - ${other.status}`}
+                {other.created_at ? ` - ${shortDate(other.created_at)}` : ""}
+                {other.receipt_transaction_id ? ` - ID ${other.receipt_transaction_id}` : ""}
+                {other.mismatched_fields?.length ? ` - different: ${other.mismatched_fields.join(", ")}` : ""}
+                {other.matched_fields?.length ? ` - matches: ${other.matched_fields.join(", ")}` : ""}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
       <div className="detail-grid">
         <div className="stack">
           <div className="card">
-            <h2 className="card-title">Window totals</h2>
+            <h2 className="card-title">How this transfer was calculated</h2>
             <div className="totals">
               <div className="row"><span className="muted">Opening balance</span><span className="code">{money(data.opening_balance)}</span></div>
               <div className="row"><span className="muted">Cash collected</span><span className="code">{money(data.cash_in)}</span></div>
               <div className="row"><span className="muted">Product costs</span><span className="code">{money(data.costs)}</span></div>
               <div className="row"><span className="muted">Available before transfer</span><span className={`code ${Number(data.available_before || 0) < 0 ? "value-neg" : ""}`}>{money(data.available_before)}</span></div>
-              <div className="row total"><span>Transferred to admin</span><span>{money(data.amount)}</span></div>
-              <div className="row"><span className="muted">Left for next window</span><span className={`code ${Number(data.balance_after || 0) < 0 ? "value-neg" : ""}`}>{money(data.balance_after)}</span></div>
+              <div className="row total"><span>Transfer cash</span><span>{money(data.amount)}</span></div>
+              <div className="row"><span className="muted">After transfer</span><span className={`code ${Number(data.balance_after || 0) < 0 ? "value-neg" : ""}`}>{money(data.balance_after)}</span></div>
             </div>
           </div>
 
@@ -74,10 +90,10 @@ export default async function TransferDetailPage({ params }) {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Window</th>
-                    <th className="num">Transferred</th>
-                    <th className="num">Left</th>
-                    <th>Status</th>
+                    <th>Cash period covered</th>
+                    <th className="num">Transfer cash</th>
+                    <th className="num">After transfer</th>
+                    <th>Approval status</th>
                   </tr>
                 </thead>
                 <tbody>

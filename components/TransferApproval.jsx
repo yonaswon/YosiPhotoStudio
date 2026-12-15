@@ -33,11 +33,11 @@ export default function TransferApproval({ data }) {
     return <p className="note">This transfer is approved.</p>;
   }
   if (data.status === "rejected") {
-    return <p className="note">This transfer was rejected and the amount was returned to cash.</p>;
+    return <p className="note">This transfer was rejected. Cash on hand was not changed.</p>;
   }
 
   async function act(action) {
-    if (action === "reject" && !window.confirm("Reject this transfer and return its amount to cash?")) {
+    if (action === "reject" && !window.confirm("Reject this transfer? Cash on hand will not change.")) {
       return;
     }
     setBusy(true);
@@ -71,7 +71,7 @@ export default function TransferApproval({ data }) {
   return (
     <div>
       <div className="readonly-banner" style={{ marginTop: 0 }}>
-        Verify the receipt and correct the window or amount before approving. Changing the amount adjusts cash automatically.
+        Verify the receipt and correct the window or amount before approving. Cash on hand decreases only when this transfer is approved.
       </div>
       <div className="form-grid" style={{ marginTop: 12 }}>
         <div className="field">
@@ -83,11 +83,11 @@ export default function TransferApproval({ data }) {
           <input className="input" type="datetime-local" step="1" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         <div className="field">
-          <label>Approved amount</label>
+          <label>Transfer cash (approved amount)</label>
           <input className="input" type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <span className={`field-hint ${projected < 0 ? "value-neg" : ""}`}>
-            Available before transfer {money(data.available_before)}
-            {projected < 0 ? ` — cash will go negative (${money(projected)})` : ""}
+            Available before transfer {money(data.available_before)} - after transfer {money(projected)}
+            {projected < 0 ? " (cash will go negative)" : ""}
           </span>
         </div>
         <div className="field">
@@ -100,7 +100,7 @@ export default function TransferApproval({ data }) {
           {busy ? "Saving..." : "Approve transfer"}
         </button>
         <button className="btn danger" type="button" disabled={busy} onClick={() => act("reject")}>
-          Reject and return cash
+          Reject transfer
         </button>
         {error ? <span className="inline-note err">{error}</span> : null}
       </div>

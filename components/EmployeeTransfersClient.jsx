@@ -38,6 +38,7 @@ export default function EmployeeTransfersClient() {
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [warning, setWarning] = useState("");
   const mounted = useRef(false);
 
   const loadWindow = useCallback(async () => {
@@ -72,6 +73,7 @@ export default function EmployeeTransfersClient() {
     setTransactionId("");
     setError("");
     setMessage("");
+    setWarning("");
   }
 
   async function analyze() {
@@ -95,6 +97,7 @@ export default function EmployeeTransfersClient() {
       setAnalysis(data);
       setUploadId(data.upload_id || "");
       setTransactionId(data.transaction_id || "");
+      setWarning(data.duplicate ? (data.duplicate_info?.message || "This transaction ID was already used. The admin will review it.") : "");
       if (data.ai_status === "failed") {
         setMessage("AI could not read the receipt. Enter the transaction ID manually and submit; the admin will review it.");
       } else {
@@ -128,6 +131,9 @@ export default function EmployeeTransfersClient() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not create the transfer.");
       setMessage(`Transfer #${data.id} sent for admin approval.`);
+      if (data.duplicate) {
+        setWarning(data.duplicate_info?.message || "Duplicate transaction ID - the admin will review it.");
+      }
       setAmount("");
       setFile(null);
       setPreview("");
@@ -186,6 +192,11 @@ export default function EmployeeTransfersClient() {
 
         {error ? <div className="error" style={{ marginTop: 12 }}>{error}</div> : null}
         {message ? <div className="inline-note ok" style={{ marginTop: 12 }}>{message}</div> : null}
+        {warning ? (
+          <div className="duplicate-banner" style={{ marginTop: 12 }}>
+            <strong>Duplicate transaction ID.</strong> {warning}
+          </div>
+        ) : null}
 
         {analysis ? (
           <div className="card" style={{ marginTop: 14, padding: 14, background: "var(--ui-surface-2)" }}>
@@ -209,8 +220,21 @@ export default function EmployeeTransfersClient() {
             )}
             <div className="field" style={{ marginTop: 12 }}>
               <label>Transaction ID</label>
-              <input className="input" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} placeholder="Receipt transaction ID" required />
+              <input className="input" value={transactionId} onChange={(e) => { setTransactionId(e.target.value); setWarning(""); }} placeholder="Receipt transaction ID" required />
             </div>
+            {analysis.duplicate && analysis.duplicate_info?.matches?.length ? (
+              <div className="duplicate-banner" style={{ marginTop: 12 }}>
+                <strong>Duplicate detected - please see the details.</strong>
+                <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+                  {analysis.duplicate_info.matches.map((match) => (
+                    <li key={match.id}>
+                      Transfer #{match.id} - {money(match.amount)} ETB - {match.status}
+                      {match.mismatched_fields?.length ? ` - different: ${match.mismatched_fields.join(", ")}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </form>

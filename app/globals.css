@@ -1289,6 +1289,8 @@ tbody tr:hover td { background: #e8f2fc; }
 
 
 .readonly-banner { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #e3b5b5; background: #fff5f5; color: #9b1c1c; font-size: 12px; }
+.duplicate-banner { margin: 0 0 12px; padding: 10px 14px; border: 1px solid #d92d20; border-left-width: 5px; border-radius: 6px; background: #fef3f2; color: #912018; font-size: 12px; line-height: 1.45; }
+.duplicate-banner strong { color: #b42318; }
 
 
 .ribbon-icon-img { width: 32px; height: 32px; object-fit: contain; display: block; margin: 0 auto 4px; }
